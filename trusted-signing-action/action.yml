@@ -54,6 +54,21 @@ inputs:
                  values are SHA256, SHA384, and SHA512.
     required: false
     default: 'SHA256'
+  timestamp-rfc3161:
+    description: A URL to an RFC3161 compliant timestamping service, passed through to azure/trusted-signing-action.
+                 Set to an empty string to sign without timestamping in this step (for example, to apply the
+                 timestamp as a separate `signtool timestamp` step afterward). Some file formats with trailing
+                 data appended after the main image — such as WiX Burn bootstrapper bundles with an attached
+                 container — can end up corrupted when signing and RFC3161 timestamping happen in a single
+                 signtool invocation; doing them as two separate signtool calls avoids this. See
+                 https://github.com/sillsdev/Glyssen for a worked example of the corruption and the fix.
+    required: false
+    default: 'http://timestamp.acs.microsoft.com'
+  timestamp-digest:
+    description: The name of the digest algorithm used for timestamping. The supported values are SHA256,
+                 SHA384, and SHA512.
+    required: false
+    default: 'SHA256'
   append-signature:
     description: A boolean value (true/false) that indicates if the signature should be appended. If
                  no primary signature is present, this signature is made the primary signature instead.
@@ -123,8 +138,8 @@ runs:
       exclude-azure-powershell-credential: true
       exclude-azure-developer-cli-credential: true
       exclude-interactive-browser-credential: true
-      timestamp-rfc3161: http://timestamp.acs.microsoft.com
-      timestamp-digest: SHA256
+      timestamp-rfc3161: ${{ inputs.timestamp-rfc3161 }}
+      timestamp-digest: ${{ inputs.timestamp-digest }}
       azure-tenant-id: ${{ steps.credentials.outputs.tenant-id }}
       azure-client-id: ${{ steps.credentials.outputs.client-id }}
       azure-client-secret: ${{ steps.credentials.outputs.client-secret }}

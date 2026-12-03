@@ -62,6 +62,11 @@ inputs:
                  container — can end up corrupted when signing and RFC3161 timestamping happen in a single
                  signtool invocation; doing them as two separate signtool calls avoids this. See
                  https://github.com/sillsdev/Glyssen for a worked example of the corruption and the fix.
+                 NOTE: this empty-string opt-out is only honored for files signed via classic SignTool (most
+                 binaries: .exe, .dll, .msi, .cab, etc). ClickOnce manifest files (.application, .manifest,
+                 .vsto) are routed by the underlying Trusted Signing client to a separate "Sign CLI" tool,
+                 which still applies Microsoft's default timestamp server even when this input is blank — do
+                 not rely on this input to produce an untimestamped ClickOnce manifest.
     required: false
     default: 'http://timestamp.acs.microsoft.com'
   timestamp-digest:
